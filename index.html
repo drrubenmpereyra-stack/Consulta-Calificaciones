@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta de Calificaciones - La Convergencia</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <style>
+        body { background-color: #050508; color: #fff; font-family: sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .contenedor-principal { max-width: 800px; width: 100%; border: 1px solid #333; padding: 20px; border-radius: 10px; background: #0a0a0c; }
+        input { width: 100%; padding: 12px; margin: 15px 0; border-radius: 5px; border: 1px solid #D4AF37; background: #1a1a1a; color: #fff; box-sizing: border-box; }
+        .botones-grupo { display: flex; gap: 10px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        #btnAceptar { background: #D4AF37; }
+        #btnConsultar { background: #0088cc; color: white; }
+        #btnSalir { background: #8b0000; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; border: 1px solid #D4AF37; }
+        th, td { padding: 12px; border: 1px solid #333; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div class="contenedor-principal">
+    <img src="calificaciones.png" style="width: 100%; border-radius: 8px; border: 1px solid #D4AF37;">
+    <h2 style="color: #D4AF37; text-align: center;">CONSULTAR CALIFICACIONES</h2>
+    
+    <input type="text" id="nombreAlumno" placeholder="PEREZ Juan">
+    
+    <div class="botones-grupo">
+        <button id="btnAceptar">Aceptar</button>
+        <button id="btnConsultar">Consultar calificaciones</button>
+        <button id="btnSalir" onclick="window.close()">Salir</button>
+    </div>
+    
+    <div id="resultado"></div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyD47_2UtWLFI_VRVvvXVAqn4zZzZ4d1ggo",
+        authDomain: "av-clinica-convergencia.firebaseapp.com",
+        databaseURL: "https://av-clinica-convergencia-default-rtdb.firebaseio.com",
+        projectId: "av-clinica-convergencia",
+        storageBucket: "av-clinica-convergencia.firebasestorage.app",
+        messagingSenderId: "939404425675",
+        appId: "1:939404425675:web:8cfae157099efabd741e4e"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Botón Aceptar: Guarda en Participantes
+    document.getElementById('btnAceptar').onclick = () => {
+        const nombre = document.getElementById('nombreAlumno').value;
+        if (!nombre) return alert("Ingrese un nombre");
+        db.collection("Participantes").add({ nombre: nombre, fecha: new Date().toISOString() })
+            .then(() => alert("Registro exitoso"));
+    };
+
+    // Botón Consultar: Lee de resultados_test
+    document.getElementById('btnConsultar').onclick = () => {
+        const nombre = document.getElementById('nombreAlumno').value;
+        const res = document.getElementById('resultado');
+        db.collection("resultados_test").where("nombre", "==", nombre).get().then(snap => {
+            if (snap.empty) {
+                res.innerHTML = '<p style="color:#ff4444; text-align:center; margin-top:20px;">No se registran calificaciones para este estudiante</p>';
+                return;
+            }
+            let html = '<table><thead><tr style="color:#D4AF37"><th>Actividad</th><th>Nota</th></tr></thead><tbody>';
+            snap.forEach(doc => {
+                const d = doc.data();
+                html += `<tr><td>${d.Test_numero}</td><td>${d.nota}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            res.innerHTML = html;
+        });
+    };
+</script>
+</body>
+</html>
